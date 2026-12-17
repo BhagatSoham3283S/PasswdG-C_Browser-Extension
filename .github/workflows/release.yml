@@ -1,0 +1,21 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node --test
+      - run: cd extension && zip -r ../passguard.zip .
+      - run: gh release create "$GITHUB_REF_NAME" passguard.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
