@@ -1,0 +1,21 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run tests in Docker
+        run: |
+          docker build -t passguard-test .
+          docker run --rm passguard-test
+      - name: Package extension
+        run: cd extension && zip -r ../passguard.zip .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: passguard
+          path: passguard.zip
